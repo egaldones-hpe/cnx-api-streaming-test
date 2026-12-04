@@ -213,6 +213,11 @@ The client automatically:
 
 Events are classified as UDP (< 32KB) or GRPC (≥ 32KB) based on their size.
 
+With MAC address anonymization, each v1 Wi-Fi client location and geofence event carries
+exactly one client identifier: `hashed_sta_eth_mac` (field 15 of `WifiClientLocation`) when
+the client's MAC was anonymized, otherwise `sta_eth_mac`. v1alpha1 has no
+`hashed_sta_eth_mac` field, so an anonymized client's v1alpha1 event carries no MAC at all.
+
 ## Error Handling
 
 The client handles:
@@ -247,6 +252,11 @@ The Protocol Buffer files (`*_pb2.py`) are located in the `protobuf/` directory 
 generated from the `.proto` definitions in the `api-streaming-proto` module
 (`apigw-common-libs/api-streaming-proto/src/main/proto/payloads/network-services`).
 Never hand-edit them — they are marked `DO NOT EDIT`.
+
+Regenerate them whenever a `.proto` changes, from an up-to-date `apigw-common-libs`
+(`git pull` on its `devel` first). An outdated `*_pb2.py` does not fail: Protobuf keeps
+fields it does not know as unknown fields and the decoded output leaves them out, so a
+new field such as `hashed_sta_eth_mac` silently disappears.
 
 **Important:** the `protoc` version must match the installed `protobuf` runtime
 (`poetry run python -c "import google.protobuf; print(google.protobuf.__version__)"`).
